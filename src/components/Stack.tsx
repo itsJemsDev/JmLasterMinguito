@@ -9,7 +9,7 @@ const technologies = [
 export default function Stack() {
   return (
     <section id="stack" className="stack-marquee-section">
-      <p>Built on</p>
+      <p>TECHSTACK</p>
       <div className="stack-marquee-window">
         <div className="stack-marquee-track">
           {[...technologies, ...technologies].map((technology, index) => (

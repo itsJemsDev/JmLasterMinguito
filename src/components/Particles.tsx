@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 type Particle = { x: number; y: number; vx: number; vy: number; radius: number; color: string; phase: number };
 
-const colors = ["#00FF00", "#008F00", "#00CC00"];
+const colors = ["#09090b", "#52525b", "#a1a1aa"];
 
 export default function Particles() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -78,16 +78,16 @@ export default function Particles() {
         if (particle.y < -8) particle.y = height + 8;
         if (particle.y > height + 8) particle.y = -8;
 
-        const twinkle = 0.52 + (Math.sin(time * 0.0018 + particle.phase) + 1) * 0.16;
+        const twinkle = 0.4 + (Math.sin(time * 0.0018 + particle.phase) + 1) * 0.14;
         const glow = context.createRadialGradient(particle.x, particle.y, 0, particle.x, particle.y, particle.radius * 2.4);
-        glow.addColorStop(0, `${particle.color}${Math.round(twinkle * 140).toString(16).padStart(2, "0")}`);
+        glow.addColorStop(0, `${particle.color}${Math.round(twinkle * 40).toString(16).padStart(2, "0")}`);
         glow.addColorStop(1, `${particle.color}00`);
         context.fillStyle = glow;
         context.beginPath();
         context.arc(particle.x, particle.y, particle.radius * 2.4, 0, Math.PI * 2);
         context.fill();
         context.fillStyle = particle.color;
-        context.globalAlpha = twinkle * 0.78;
+        context.globalAlpha = twinkle * 0.35;
         context.beginPath();
         context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
         context.fill();
@@ -101,7 +101,7 @@ export default function Particles() {
           const b = particles[j];
           const distance = Math.hypot(a.x - b.x, a.y - b.y);
           if (distance < 150) {
-            context.strokeStyle = `rgba(0, 255, 0, ${((1 - distance / 150) * 0.09).toFixed(3)})`;
+            context.strokeStyle = `rgba(9, 9, 11, ${((1 - distance / 150) * 0.08).toFixed(3)})`;
             context.beginPath();
             context.moveTo(a.x, a.y);
             context.lineTo(b.x, b.y);

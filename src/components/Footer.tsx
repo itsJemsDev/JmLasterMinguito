@@ -1,8 +1,17 @@
 export default function Footer() {
   return (
-    <footer className="py-10 px-6 text-center border-t border-[var(--color-border)] text-[var(--color-text-muted)] text-[0.85rem]">
-      <div className="max-w-[1000px] mx-auto">
+    <footer className="footer-shell border-t border-[var(--color-border)] bg-[var(--color-bg)]">
+      <div className="max-w-[1160px] mx-auto px-6 pt-10 pb-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-[var(--color-text-muted)] text-[0.85rem]">
         <p>&copy; 2026 Jm Laster D. Minguito. All rights reserved.</p>
+        <a
+          href="#home"
+          className="text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors no-underline font-medium"
+        >
+          Back to top ↑
+        </a>
+      </div>
+      <div className="footer-wordmark-wrap" aria-hidden="true">
+        <span className="footer-wordmark">JemsDev</span>
       </div>
     </footer>
   );

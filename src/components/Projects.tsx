@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 interface Project {
   title: string;
@@ -14,6 +15,7 @@ interface Project {
 
 const projects: Project[] = [
   // Web Systems
+  { title: "SKSU ICT Service Desk", desc: "ICT support and ticketing system for Sultan Kudarat State University - Isulan Campus to report equipment, software, or network issues and track progress via reference codes.", img: "/SKSUICT.jpg", category: "web", badge: "Web System", tags: ["CodeIgniter 4", "MySQL"], icon: "headset" },
   { title: "Library Book Management", desc: "A full-stack library management system with REST API backend, React frontend, and MySQL database for efficient book tracking and patron management.", img: "/LBMS.png", category: "web", badge: "Web System", tags: ["Laravel REST API", "React", "TypeScript", "Tailwind CSS", "MySQL"], icon: "book" },
   { title: "ClinicCare", desc: "Clinic management and authentication system designed for seamless healthcare administration.", img: "/ClinicCare.jpg", category: "web", badge: "Web System", tags: ["PHP", "Laravel", "Tailwind CSS", "MySQL"], icon: "activity" },
   { title: "LENDSYS", desc: "Comprehensive lending administration system featuring an analytics dashboard and loan tracking.", img: "/lendsys.jpg", category: "web", badge: "Web System", tags: ["PHP", "MySQL", "JS", "Tailwind CSS"], icon: "credit-card" },
@@ -45,6 +47,7 @@ const iconSvgs: Record<string, string> = {
   bell: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
   dog: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 5.172C10 3.782 8.423 2.679 6.5 3c-2.823.47-4.113 4.34-5 7.5-.86 2.242.8 4.5 2.06 4.5 1.5 0 3.13-1.5 4.44-2.5"/><path d="M14 5.172C14 3.782 15.577 2.679 17.5 3c2.823.47 4.113 4.34 5 7.5.86 2.242-.8 4.5-2.06 4.5-1.5 0-3.13-1.5-4.44-2.5"/><path d="M2 20c0-1.5 1.5-3 3-3h14c1.5 0 3 1.5 3 3v0c0 1-1 2-2 2H4c-1 0-2-1-2-2z"/></svg>',
   book: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+  headset: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M21 16v2a4 4 0 0 1-4 4h-5"/></svg>',
 };
 
 const FILTERS = [
@@ -56,121 +59,28 @@ const FILTERS = [
 
 export default function Projects() {
   const [activeFilter, setActiveFilter] = useState("all");
-  const [isDragging, setIsDragging] = useState(false);
-  const [userInteracted, setUserInteracted] = useState(false);
-  const carouselRef = useRef<HTMLDivElement>(null);
-  const autoSlideRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const dragStartX = useRef(0);
-  const dragStartScroll = useRef(0);
+  const [showAll, setShowAll] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   const filteredProjects = activeFilter === "all"
     ? projects
     : projects.filter((p) => p.category === activeFilter);
 
-  const scrollToIndex = useCallback((index: number) => {
-    const carousel = carouselRef.current;
-    if (!carousel) return;
-    const cards = carousel.querySelectorAll(".project-card-comp");
-    const card = cards[index] as HTMLElement | undefined;
-    if (card) {
-      const cardLeft = card.offsetLeft - carousel.offsetLeft;
-      const centeredLeft = cardLeft - (carousel.clientWidth - card.offsetWidth) / 2;
-      carousel.scrollTo({ left: Math.max(0, centeredLeft), behavior: "smooth" });
-    }
-  }, []);
+  const visibleProjects = showAll ? filteredProjects : filteredProjects.slice(0, 4);
 
-  // Auto-slide every 3 seconds
   useEffect(() => {
-    if (userInteracted) return;
-    const carousel = carouselRef.current;
-    if (!carousel) return;
-
-    autoSlideRef.current = setInterval(() => {
-      const visibleCards = Array.from(carousel.querySelectorAll(".project-card-comp"));
-      if (visibleCards.length === 0) return;
-
-      const cardWidth = (visibleCards[0] as HTMLElement).offsetWidth + 24;
-      const maxScroll = carousel.scrollWidth - carousel.clientWidth;
-
-      if (carousel.scrollLeft >= maxScroll - 10) {
-        carousel.scrollTo({ left: 0, behavior: "smooth" });
-      } else {
-        carousel.scrollBy({ left: cardWidth, behavior: "smooth" });
-      }
-      updateDots();
-    }, 3000);
-
-    return () => {
-      if (autoSlideRef.current) clearInterval(autoSlideRef.current);
+    if (!selectedProject) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedProject(null);
     };
-  }, [activeFilter, userInteracted]);
-
-  // When a category changes, reset the newly rendered card list to its first card.
-  useEffect(() => {
-    const carousel = carouselRef.current;
-    if (!carousel) return;
-    carousel.scrollLeft = 0;
-  }, [activeFilter]);
-
-  const updateDots = useCallback(() => {
-    const carousel = carouselRef.current;
-    if (!carousel) return;
-    const cards = carousel.querySelectorAll(".project-card-comp");
-    const dots = carousel.parentElement?.parentElement?.querySelectorAll(".carousel-dot-comp");
-    if (!dots?.length) return;
-    const center = carousel.scrollLeft + carousel.clientWidth / 2;
-    let activeIdx = 0;
-    let nearestDistance = Number.POSITIVE_INFINITY;
-
-    cards.forEach((card, i) => {
-      const el = card as HTMLElement;
-      const cardCenter = el.offsetLeft - carousel.offsetLeft + el.offsetWidth / 2;
-      const distance = Math.abs(cardCenter - center);
-      if (distance < nearestDistance) {
-        nearestDistance = distance;
-        activeIdx = i;
-      }
-    });
-
-    dots.forEach((dot, i) => {
-      if (i === activeIdx) dot.classList.add("active");
-      else dot.classList.remove("active");
-    });
-  }, []);
-
-  // Mouse drag
-  const handleMouseDown = (e: React.MouseEvent) => {
-    setIsDragging(true);
-    setUserInteracted(true);
-    dragStartX.current = e.clientX;
-    if (carouselRef.current) {
-      dragStartScroll.current = carouselRef.current.scrollLeft;
-      carouselRef.current.classList.add("grabbing");
-    }
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging || !carouselRef.current) return;
-    e.preventDefault();
-    const diff = e.clientX - dragStartX.current;
-    carouselRef.current.scrollLeft = dragStartScroll.current - diff;
-  };
-
-  const handleMouseUp = () => {
-    if (!isDragging || !carouselRef.current) return;
-    setIsDragging(false);
-    carouselRef.current.classList.remove("grabbing");
-  };
-
-  // Touch swipe
-  const handleTouchStart = () => {
-    setUserInteracted(true);
-  };
-
-  const handleFilterClick = (value: string) => {
-    setActiveFilter(value);
-    setUserInteracted(true);
-  };
+    const previousOverflow = document.body.style.overflow;
+    document.addEventListener("keydown", handleKeyDown);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [selectedProject]);
 
   return (
     <section id="projects" className="section">
@@ -184,7 +94,10 @@ export default function Projects() {
           {FILTERS.map((f) => (
             <button
               key={f.value}
-              onClick={() => handleFilterClick(f.value)}
+              onClick={() => {
+                setActiveFilter(f.value);
+                setShowAll(false);
+              }}
               aria-pressed={activeFilter === f.value}
               className={`filter-btn-comp ${activeFilter === f.value ? "active" : ""}`}
             >
@@ -193,108 +106,108 @@ export default function Projects() {
           ))}
         </div>
 
-        <div className="relative carousel-wrapper">
-          <button
-            onClick={() => {
-              setUserInteracted(true);
-              const carousel = carouselRef.current;
-              if (!carousel) return;
-              const cards = carousel.querySelectorAll(".project-card-comp");
-              if (!cards.length) return;
-              const cardWidth = (cards[0] as HTMLElement).offsetWidth + 24;
-              carousel.scrollBy({ left: -cardWidth, behavior: "smooth" });
-            }}
-            className="carousel-nav-comp absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2"
-            aria-label="Previous Project"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
-          </button>
+        <div className="grid grid-cols-2 gap-3 sm:gap-6">
+          {visibleProjects.map((project) => (
+            <button
+              key={project.title}
+              type="button"
+              onClick={() => setSelectedProject(project)}
+              className="card project-card-comp flex flex-col text-left"
+              aria-label={`View details for ${project.title}`}
+            >
+              <div className="project-img-wrapper-comp w-full">
+                <img
+                  src={project.img}
+                  alt={project.title}
+                  className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                  loading="lazy"
+                />
+              </div>
+              <div className="project-meta-row flex items-center justify-between gap-2 mb-3 w-full">
+                <span
+                  className="text-[var(--color-text-muted)]"
+                  dangerouslySetInnerHTML={{ __html: iconSvgs[project.icon] || "" }}
+                />
+                <span className="project-badge-comp">{project.badge}</span>
+              </div>
+              <h3 className="font-[family-name:var(--font-sans)] text-[1rem] font-semibold tracking-tight mb-0 sm:mb-2">
+                {project.title}
+              </h3>
+              <p className="project-desc-text text-[0.85rem] text-[var(--color-text-muted)] leading-relaxed flex-1">
+                {project.desc}
+              </p>
+              <div className="project-tags-comp">
+                {project.tags.map((tag) => (
+                  <span key={tag}>{tag}</span>
+                ))}
+              </div>
+            </button>
+          ))}
+        </div>
 
-          <div
-            ref={carouselRef}
-            className="projects-carousel flex gap-6 overflow-x-auto px-2 py-1"
-            onMouseDown={handleMouseDown}
-            onMouseMove={handleMouseMove}
-            onMouseUp={handleMouseUp}
-            onMouseLeave={() => {
-              if (isDragging) {
-                setIsDragging(false);
-                carouselRef.current?.classList.remove("grabbing");
-              }
-            }}
-            onTouchStart={handleTouchStart}
-            onScroll={updateDots}
-          >
-            {filteredProjects.map((project, i) => (
-              <div key={`${project.title}-${i}`} className="card project-card-comp">
-                <div className="project-img-wrapper-comp">
+        {filteredProjects.length > 4 && (
+          <div className="mt-8 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setShowAll((prev) => !prev)}
+              className="projects-toggle-btn"
+            >
+              {showAll ? "Show Less" : `Show All Projects (${filteredProjects.length})`}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {selectedProject
+        ? createPortal(
+            <div
+              className="modal-overlay"
+              onClick={() => setSelectedProject(null)}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="project-modal-title"
+            >
+              <div className="project-modal-card" onClick={(e) => e.stopPropagation()}>
+                <div className="project-img-wrapper-comp w-full">
                   <img
-                    src={project.img}
-                    alt={project.title}
-                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-                    loading="lazy"
+                    src={selectedProject.img}
+                    alt={selectedProject.title}
+                    className="w-full h-full object-cover"
                   />
                 </div>
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <span
                     className="text-[var(--color-text-muted)]"
-                    dangerouslySetInnerHTML={{ __html: iconSvgs[project.icon] || "" }}
+                    dangerouslySetInnerHTML={{ __html: iconSvgs[selectedProject.icon] || "" }}
                   />
-                  <span className="project-badge-comp">{project.badge}</span>
+                  <span className="project-badge-comp">{selectedProject.badge}</span>
                 </div>
-                <h3 className="font-[family-name:var(--font-sans)] text-[1rem] font-semibold tracking-tight mb-2">
-                  {project.title}
+                <h3
+                  id="project-modal-title"
+                  className="font-[family-name:var(--font-sans)] text-[1.15rem] font-semibold tracking-tight text-[var(--color-text)] mb-2"
+                >
+                  {selectedProject.title}
                 </h3>
-                <p className="text-[0.85rem] text-[var(--color-text-muted)] leading-relaxed">
-                  {project.desc}
+                <p className="text-[0.9rem] text-[var(--color-text-muted)] leading-relaxed">
+                  {selectedProject.desc}
                 </p>
                 <div className="project-tags-comp">
-                  {project.tags.map((tag) => (
+                  {selectedProject.tags.map((tag) => (
                     <span key={tag}>{tag}</span>
                   ))}
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedProject(null)}
+                  className="modal-close-btn w-full mt-5"
+                >
+                  Close
+                </button>
               </div>
-            ))}
-          </div>
-
-          <button
-            onClick={() => {
-              setUserInteracted(true);
-              const carousel = carouselRef.current;
-              if (!carousel) return;
-              const cards = carousel.querySelectorAll(".project-card-comp");
-              if (!cards.length) return;
-              const cardWidth = (cards[0] as HTMLElement).offsetWidth + 24;
-              carousel.scrollBy({ left: cardWidth, behavior: "smooth" });
-            }}
-            className="carousel-nav-comp absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2"
-            aria-label="Next Project"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </button>
-        </div>
-
-        {/* Dots indicator */}
-        {filteredProjects.length > 1 && (
-          <div className="flex justify-center items-center gap-2 mt-6">
-            {filteredProjects.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => {
-                  setUserInteracted(true);
-                  scrollToIndex(i);
-                }}
-                className={`carousel-dot-comp ${i === 0 ? "active" : ""}`}
-                aria-label={`Go to project ${i + 1}`}
-              />
-            ))}
-          </div>
-        )}
-      </div>
+            </div>,
+            document.body
+          )
+        : null}
     </section>
   );
 }
