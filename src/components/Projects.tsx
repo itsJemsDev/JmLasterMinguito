@@ -85,12 +85,12 @@ export default function Projects() {
   return (
     <section id="projects" className="section">
       <div className="max-w-[1000px] mx-auto px-6">
-        <h2 className="font-[family-name:var(--font-sans)] text-[1.3rem] font-semibold mb-10 tracking-tight relative inline-block">
+        <h2 data-reveal className="font-[family-name:var(--font-sans)] text-[1.3rem] font-semibold mb-10 tracking-tight relative inline-block">
           Projects
           <span className="absolute -bottom-2 left-0 w-12 h-[3px] bg-[var(--color-accent)] rounded-full" />
         </h2>
 
-        <div className="flex flex-wrap gap-2 mb-8">
+        <div data-reveal style={{ transitionDelay: "0.08s" }} className="flex flex-wrap gap-2 mb-8">
           {FILTERS.map((f) => (
             <button
               key={f.value}
@@ -146,7 +146,7 @@ export default function Projects() {
         </div>
 
         {filteredProjects.length > 4 && (
-          <div className="mt-8 flex justify-center">
+          <div data-reveal className="mt-8 flex justify-center">
             <button
               type="button"
               onClick={() => setShowAll((prev) => !prev)}

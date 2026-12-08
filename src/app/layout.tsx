@@ -25,6 +25,13 @@ export default function RootLayout({
   return (
     <html lang="en" className={geistSans.variable}>
       <body className="bg-[var(--color-bg)] text-[var(--color-text)] font-sans overflow-x-hidden">
+        {/* Run before hydration so the browser never restores a scrolled position on refresh. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){try{if('scrollRestoration' in history){history.scrollRestoration='manual';}if(location.hash){history.replaceState(history.state,'',location.pathname+location.search);}window.scrollTo({top:0,left:0,behavior:'instant'});}catch(e){}})();",
+          }}
+        />
         <Navbar />
         <ScrollRevealProvider>
           <main>{children}</main>

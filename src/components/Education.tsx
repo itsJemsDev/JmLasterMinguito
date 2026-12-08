@@ -32,21 +32,20 @@ export default function Education() {
   return (
     <section id="education" className="section">
       <div className="max-w-[1000px] mx-auto px-6">
-        <h2 className="font-[family-name:var(--font-sans)] text-[1.3rem] font-semibold mb-10 tracking-tight relative inline-block">
+        <h2 data-reveal className="font-[family-name:var(--font-sans)] text-[1.3rem] font-semibold mb-10 tracking-tight relative inline-block">
           Education
           <span className="absolute -bottom-2 left-0 w-12 h-[3px] bg-[var(--color-accent)] rounded-full" />
         </h2>
 
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6">
+        <div className="flex flex-col">
           {educationData.map((item, i) => (
             <div
               key={item.school}
-              className="card flex items-start gap-4 relative edu-card-hover"
-              style={{ transitionDelay: `${0.1 * (i + 1)}s` }}
+              data-reveal
+              style={{ transitionDelay: `${0.08 * (i + 1)}s` }}
+              className="flex items-start gap-4 py-5 border-b border-[var(--color-border)] last:border-b-0"
             >
-              {/* Accent glow pseudo-element */}
-              <div className="edu-glow" />
-              <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-[var(--color-accent-light)] text-[var(--color-accent)] border border-[var(--color-accent-mid)] flex-shrink-0 transition-all duration-200 edu-icon-hover">
+              <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-[var(--color-accent-light)] text-[var(--color-accent)] border border-[var(--color-accent-mid)] flex-shrink-0">
                 <span dangerouslySetInnerHTML={{ __html: iconSvgs[item.icon] || "" }} />
               </div>
               <div className="flex-1 min-w-0">

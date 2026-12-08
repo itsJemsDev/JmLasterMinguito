@@ -16,7 +16,7 @@ export default function Hero() {
       </div>
       <a href="#projects" className="reference-hero-button">
         <span className="reference-hero-label">Explore my work</span>
-        <span className="reference-hero-arrow" aria-hidden="true">→</span>
+        <span className="reference-hero-arrow" aria-hidden="true">↓</span>
       </a>
     </section>
   );

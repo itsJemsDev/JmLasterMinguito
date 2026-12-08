@@ -9,8 +9,8 @@ const technologies = [
 export default function Stack() {
   return (
     <section id="stack" className="stack-marquee-section">
-      <p>TECHSTACK</p>
-      <div className="stack-marquee-window">
+      <p data-reveal>TECHSTACK</p>
+      <div data-reveal style={{ transitionDelay: "0.1s" }} className="stack-marquee-window">
         <div className="stack-marquee-track">
           {[...technologies, ...technologies].map((technology, index) => (
             <span key={`${technology}-${index}`}>{technology}</span>
